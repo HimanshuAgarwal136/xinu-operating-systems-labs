@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* unsleep.c - unsleep */
 
 #include <conf.h>
@@ -10,7 +11,7 @@
  * unsleep  --  remove  process from the sleep queue prematurely
  *------------------------------------------------------------------------
  */
-SYSCALL	unsleep(int pid)
+static SYSCALL unsleep_impl(int pid)
 {
 	STATWORD ps;    
 	struct	pentry	*pptr;
@@ -36,4 +37,12 @@ SYSCALL	unsleep(int pid)
 		slnempty = FALSE;
         restore(ps);
 	return(OK);
+}
+
+SYSCALL unsleep(int pid)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_UNSLEEP);
+    int result = unsleep_impl(pid);
+    syscall_trace_end(SYSCALL_UNSLEEP, trace);
+    return result;
 }

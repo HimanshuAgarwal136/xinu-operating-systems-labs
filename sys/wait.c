@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* wait.c - wait */
 
 #include <conf.h>
@@ -10,7 +11,7 @@
  * wait  --  make current process wait on a semaphore
  *------------------------------------------------------------------------
  */
-SYSCALL	wait(int sem)
+static SYSCALL wait_impl(int sem)
 {
 	STATWORD ps;    
 	struct	sentry	*sptr;
@@ -33,4 +34,12 @@ SYSCALL	wait(int sem)
 	}
 	restore(ps);
 	return(OK);
+}
+
+SYSCALL wait(int sem)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_WAIT);
+    int result = wait_impl(sem);
+    syscall_trace_end(SYSCALL_WAIT, trace);
+    return result;
 }

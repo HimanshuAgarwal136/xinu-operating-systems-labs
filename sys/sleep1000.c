@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* sleep1000.c - sleep1000 */
 
 #include <conf.h>
@@ -10,7 +11,7 @@
  * sleep1000 --  delay the caller for a time specified in 1/100 of seconds
  *------------------------------------------------------------------------
  */
-SYSCALL sleep1000(int n)
+static SYSCALL sleep1000_impl(int n)
 {
 	STATWORD ps;    
 
@@ -28,4 +29,12 @@ SYSCALL sleep1000(int n)
 	resched();
         restore(ps);
 	return(OK);
+}
+
+SYSCALL sleep1000(int n)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_SLEEP1000);
+    int result = sleep1000_impl(n);
+    syscall_trace_end(SYSCALL_SLEEP1000, trace);
+    return result;
 }

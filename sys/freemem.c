@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* freemem.c - freemem */
 
 #include <conf.h>
@@ -10,7 +11,7 @@
  *  freemem  --  free a memory block, returning it to memlist
  *------------------------------------------------------------------------
  */
-SYSCALL	freemem(struct mblock *block, unsigned size)
+static SYSCALL freemem_impl(struct mblock *block, unsigned size)
 {
 	STATWORD ps;    
 	struct	mblock	*p, *q;
@@ -44,4 +45,12 @@ SYSCALL	freemem(struct mblock *block, unsigned size)
 	}
 	restore(ps);
 	return(OK);
+}
+
+SYSCALL freemem(struct mblock *block, unsigned size)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_FREEMEM);
+    int result = freemem_impl(block, size);
+    syscall_trace_end(SYSCALL_FREEMEM, trace);
+    return result;
 }

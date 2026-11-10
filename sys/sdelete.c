@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* sdelete.c - sdelete */
 
 #include <conf.h>
@@ -10,7 +11,7 @@
  * sdelete  --  delete a semaphore by releasing its table entry
  *------------------------------------------------------------------------
  */
-SYSCALL sdelete(int sem)
+static SYSCALL sdelete_impl(int sem)
 {
 	STATWORD ps;    
 	int	pid;
@@ -33,4 +34,12 @@ SYSCALL sdelete(int sem)
 	}
 	restore(ps);
 	return(OK);
+}
+
+SYSCALL sdelete(int sem)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_SDELETE);
+    int result = sdelete_impl(sem);
+    syscall_trace_end(SYSCALL_SDELETE, trace);
+    return result;
 }

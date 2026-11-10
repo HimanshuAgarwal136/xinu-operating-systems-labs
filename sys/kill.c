@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* kill.c - kill */
 
 #include <conf.h>
@@ -12,7 +13,7 @@
  * kill  --  kill a process and remove it from the system
  *------------------------------------------------------------------------
  */
-SYSCALL kill(int pid)
+static SYSCALL kill_impl(int pid)
 {	
 	STATWORD ps;    
 	struct	pentry	*pptr;		/* points to proc. table for pid*/
@@ -57,4 +58,12 @@ SYSCALL kill(int pid)
 	}
 	restore(ps);
 	return(OK);
+}
+
+SYSCALL kill(int pid)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_KILL);
+    int result = kill_impl(pid);
+    syscall_trace_end(SYSCALL_KILL, trace);
+    return result;
 }

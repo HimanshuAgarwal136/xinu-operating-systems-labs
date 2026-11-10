@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* receive.c - receive */
 
 #include <conf.h>
@@ -8,7 +9,7 @@
  *  receive  -  wait for a message and return it
  *------------------------------------------------------------------------
  */
-SYSCALL	receive()
+static SYSCALL receive_impl()
 {
 	STATWORD ps;    
 	struct	pentry	*pptr;
@@ -24,4 +25,12 @@ SYSCALL	receive()
 	pptr->phasmsg = FALSE;
 	restore(ps);
 	return(msg);
+}
+
+SYSCALL receive(void)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_RECEIVE);
+    int result = receive_impl();
+    syscall_trace_end(SYSCALL_RECEIVE, trace);
+    return result;
 }

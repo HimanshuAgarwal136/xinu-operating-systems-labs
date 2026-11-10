@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* stacktrace.c - stacktrace */
 
 #include <conf.h>
@@ -13,7 +14,7 @@ static unsigned long	*ebp;
  * stacktrace - print a stack backtrace for a process
  *------------------------------------------------------------------------
  */
-SYSCALL stacktrace(int pid)
+static SYSCALL stacktrace_impl(int pid)
 {
 	struct pentry	*proc = &proctab[pid];
 	unsigned long	*sp, *fp;
@@ -52,4 +53,12 @@ SYSCALL stacktrace(int pid)
 	}
 #endif
 	return OK;
+}
+
+SYSCALL stacktrace(int pid)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_STACKTRACE);
+    int result = stacktrace_impl(pid);
+    syscall_trace_end(SYSCALL_STACKTRACE, trace);
+    return result;
 }

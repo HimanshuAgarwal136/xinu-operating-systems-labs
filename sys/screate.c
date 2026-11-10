@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* screate.c - screate, newsem */
 
 #include <conf.h>
@@ -12,7 +13,7 @@ LOCAL int newsem();
  * screate  --  create and initialize a semaphore, returning its id
  *------------------------------------------------------------------------
  */
-SYSCALL screate(int count)
+static SYSCALL screate_impl(int count)
 {
 	STATWORD ps;    
 	int	sem;
@@ -47,4 +48,12 @@ LOCAL int newsem()
 		}
 	}
 	return(SYSERR);
+}
+
+SYSCALL screate(int count)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_SCREATE);
+    int result = screate_impl(count);
+    syscall_trace_end(SYSCALL_SCREATE, trace);
+    return result;
 }

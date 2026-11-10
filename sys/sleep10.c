@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* sleep10.c - sleep10 */
 
 #include <conf.h>
@@ -10,7 +11,7 @@
  * sleep10  --  delay the caller for a time specified in tenths of seconds
  *------------------------------------------------------------------------
  */
-SYSCALL	sleep10(int n)
+static SYSCALL sleep10_impl(int n)
 {
 	STATWORD ps;    
 	if (n < 0  || clkruns==0)
@@ -27,4 +28,12 @@ SYSCALL	sleep10(int n)
 	resched();
         restore(ps);
 	return(OK);
+}
+
+SYSCALL sleep10(int n)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_SLEEP10);
+    int result = sleep10_impl(n);
+    syscall_trace_end(SYSCALL_SLEEP10, trace);
+    return result;
 }

@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* getprio.c - getprio */
 
 #include <conf.h>
@@ -8,7 +9,7 @@
  * getprio -- return the scheduling priority of a given process
  *------------------------------------------------------------------------
  */
-SYSCALL getprio(int pid)
+static SYSCALL getprio_impl(int pid)
 {
 	STATWORD ps;    
 	struct	pentry	*pptr;
@@ -20,4 +21,12 @@ SYSCALL getprio(int pid)
 	}
 	restore(ps);
 	return(pptr->pprio);
+}
+
+SYSCALL getprio(int pid)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_GETPRIO);
+    int result = getprio_impl(pid);
+    syscall_trace_end(SYSCALL_GETPRIO, trace);
+    return result;
 }

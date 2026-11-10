@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* chprio.c - chprio */
 
 #include <conf.h>
@@ -9,7 +10,7 @@
  * chprio  --  change the scheduling priority of a process
  *------------------------------------------------------------------------
  */
-SYSCALL chprio(int pid, int newprio)
+static SYSCALL chprio_impl(int pid, int newprio)
 {
 	STATWORD ps;    
 	struct	pentry	*pptr;
@@ -23,4 +24,12 @@ SYSCALL chprio(int pid, int newprio)
 	pptr->pprio = newprio;
 	restore(ps);
 	return(newprio);
+}
+
+SYSCALL chprio(int pid, int newprio)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_CHPRIO);
+    int result = chprio_impl(pid, newprio);
+    syscall_trace_end(SYSCALL_CHPRIO, trace);
+    return result;
 }

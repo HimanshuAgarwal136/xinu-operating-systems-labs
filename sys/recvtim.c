@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* recvtim.c - recvtim */
 
 #include <conf.h>
@@ -10,7 +11,7 @@
  *  recvtim  -  wait to receive a message or timeout and return result
  *------------------------------------------------------------------------
  */
-SYSCALL	recvtim(int maxwait)
+static SYSCALL recvtim_impl(int maxwait)
 {
 	STATWORD ps;    
 	struct	pentry	*pptr;
@@ -35,4 +36,12 @@ SYSCALL	recvtim(int maxwait)
 	}
 	restore(ps);
 	return(msg);
+}
+
+SYSCALL recvtim(int maxwait)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_RECVTIM);
+    int result = recvtim_impl(maxwait);
+    syscall_trace_end(SYSCALL_RECVTIM, trace);
+    return result;
 }

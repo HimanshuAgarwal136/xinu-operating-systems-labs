@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* sreset.c - sreset */
 
 #include <conf.h>
@@ -10,7 +11,7 @@
  *  sreset  --  reset the count and queue of a semaphore
  *------------------------------------------------------------------------
  */
-SYSCALL sreset(int sem, int count)
+static SYSCALL sreset_impl(int sem, int count)
 {
 	STATWORD ps;    
 	struct	sentry	*sptr;
@@ -30,4 +31,12 @@ SYSCALL sreset(int sem, int count)
 	resched();
 	restore(ps);
 	return(OK);
+}
+
+SYSCALL sreset(int sem, int count)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_SRESET);
+    int result = sreset_impl(sem, count);
+    syscall_trace_end(SYSCALL_SRESET, trace);
+    return result;
 }

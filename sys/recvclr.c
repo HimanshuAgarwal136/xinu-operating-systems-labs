@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* recvclr.c - recvclr */
 
 #include <conf.h>
@@ -8,7 +9,7 @@
  *  recvclr  --  clear messages, returning waiting message (if any)
  *------------------------------------------------------------------------
  */
-SYSCALL	recvclr()
+static SYSCALL recvclr_impl()
 {
 	STATWORD ps;    
 	WORD	msg;
@@ -21,4 +22,12 @@ SYSCALL	recvclr()
 		msg = OK;
 	restore(ps);
 	return(msg);
+}
+
+SYSCALL recvclr(void)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_RECVCLR);
+    int result = recvclr_impl();
+    syscall_trace_end(SYSCALL_RECVCLR, trace);
+    return result;
 }

@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* send.c - send */
 
 #include <conf.h>
@@ -8,7 +9,7 @@
  *  send  --  send a message to another process
  *------------------------------------------------------------------------
  */
-SYSCALL	send(int pid, WORD msg)
+static SYSCALL send_impl(int pid, WORD msg)
 {
 	STATWORD ps;    
 	struct	pentry	*pptr;
@@ -29,4 +30,12 @@ SYSCALL	send(int pid, WORD msg)
 	}
 	restore(ps);
 	return(OK);
+}
+
+SYSCALL send(int pid, WORD msg)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_SEND);
+    int result = send_impl(pid, msg);
+    syscall_trace_end(SYSCALL_SEND, trace);
+    return result;
 }

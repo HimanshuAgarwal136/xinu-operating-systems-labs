@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* signal.c - signal */
 
 #include <conf.h>
@@ -10,7 +11,7 @@
  * signal  --  signal a semaphore, releasing one waiting process
  *------------------------------------------------------------------------
  */
-SYSCALL signal(int sem)
+static SYSCALL signal_impl(int sem)
 {
 	STATWORD ps;    
 	register struct	sentry	*sptr;
@@ -24,4 +25,12 @@ SYSCALL signal(int sem)
 		ready(getfirst(sptr->sqhead), RESCHYES);
 	restore(ps);
 	return(OK);
+}
+
+SYSCALL signal(int sem)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_SIGNAL);
+    int result = signal_impl(sem);
+    syscall_trace_end(SYSCALL_SIGNAL, trace);
+    return result;
 }

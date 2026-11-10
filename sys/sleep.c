@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* sleep.c - sleep */
 
 #include <conf.h>
@@ -10,7 +11,7 @@
  * sleep  --  delay the calling process n seconds
  *------------------------------------------------------------------------
  */
-SYSCALL	sleep(int n)
+static SYSCALL sleep_impl(int n)
 {
 	STATWORD ps;    
 	if (n<0 || clkruns==0)
@@ -28,4 +29,12 @@ SYSCALL	sleep(int n)
 	if (n > 0)
 		sleep10(10*n);
 	return(OK);
+}
+
+SYSCALL sleep(int n)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_SLEEP);
+    int result = sleep_impl(n);
+    syscall_trace_end(SYSCALL_SLEEP, trace);
+    return result;
 }

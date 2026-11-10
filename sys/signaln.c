@@ -1,3 +1,4 @@
+#include <lab0.h>
 /* signaln.c - signaln */
 
 #include <conf.h>
@@ -10,7 +11,7 @@
  *  signaln -- signal a semaphore n times
  *------------------------------------------------------------------------
  */
-SYSCALL signaln(int sem, int count)
+static SYSCALL signaln_impl(int sem, int count)
 {
 	STATWORD ps;    
 	struct	sentry	*sptr;
@@ -27,4 +28,12 @@ SYSCALL signaln(int sem, int count)
 	resched();
 	restore(ps);
 	return(OK);
+}
+
+SYSCALL signaln(int sem, int count)
+{
+    struct syscall_trace trace = syscall_trace_begin(SYSCALL_SIGNALN);
+    int result = signaln_impl(sem, count);
+    syscall_trace_end(SYSCALL_SIGNALN, trace);
+    return result;
 }
